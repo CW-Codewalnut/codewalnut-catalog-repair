@@ -1,0 +1,41 @@
+services:
+  mongo:
+    image: mongo:7.0
+    ports: ["127.0.0.1:27017:27017"]
+    volumes:
+      - mongo-data:/data/db
+      - ./data/seed.js:/docker-entrypoint-initdb.d/01-seed.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--host", "mongo", "--quiet", "--eval", "if (db.getSiblingDB('catalog').products.estimatedDocumentCount() < 50007) quit(1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  auth-service:
+    build:
+      context: .
+      args: { MODULE: auth-service }
+    environment:
+      MONGO_URI: mongodb://mongo:27017/auth
+      JWT_SECRET: ${JWT_SECRET:-local-training-only-not-a-prod-secret-1234567890}
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      mongo: {condition: service_healthy}
+  catalog-service:
+    build:
+      context: .
+      args: { MODULE: catalog-service }
+    environment:
+      MONGO_URI: mongodb://mongo:27017/catalog
+      JWT_SECRET: ${JWT_SECRET:-local-training-only-not-a-prod-secret-1234567890}
+    ports: ["127.0.0.1:8082:8082"]
+    depends_on:
+      mongo: {condition: service_healthy}
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_AUTH_TARGET: http://auth-service:8081
+      VITE_CATALOG_TARGET: http://catalog-service:8082
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on: [auth-service, catalog-service]
+volumes:
+  mongo-data:
