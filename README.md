@@ -18,13 +18,15 @@ Read [the complete specification](docs/SPEC.md) and [ten issue tickets](docs/ISS
 ## Quick start
 Prerequisites: Git, Docker Engine/Desktop with Compose v2, network access to pull images and resolve dependencies. For iterative local development: JDK 21, Maven 3.9+, Node.js 22 LTS, npm, Python 3 (benchmark). Windows users may use PowerShell or WSL; use the shell-appropriate environment-variable syntax.
 
-Clone the repository URL supplied by the recruiter (or clone the accompanying local Git bundle):
+Clone the public assignment repository:
 ```sh
-git clone codewalnut-catalog-repair.bundle
+git clone https://github.com/CW-Codewalnut/codewalnut-catalog-repair.git
 cd codewalnut-catalog-repair
 git switch -c candidate/solution
 docker compose up --build
 ```
+If you received an offline Git bundle instead, replace the clone command with `git clone codewalnut-catalog-repair.bundle`.
+
 First startup may take several minutes for dependency downloads and data seeding. In another terminal:
 ```sh
 docker compose ps
